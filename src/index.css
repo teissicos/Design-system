@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-script: "Pinyon Script", cursive;
+
+  --color-cerise: #720D35;
+  --color-saphir: #163D8C;
+  --color-emeraude: #00745F;
+  --color-framboise: #D42F70;
+  --color-prune: #512A72;
+  --color-petrole: #075B63;
+  --color-rose-givre: #EBC7DE;
+  --color-citron-givre: #F2E66D;
+  --color-papier: #F9F6F9;
+  --color-encre: #24161D;
+  --color-filet: #E4DAE0;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-papier);
+    color: var(--color-encre);
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+}
+
+.font-logo-fraunces {
+  font-family: "Fraunces", Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+  font-weight: 900;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
