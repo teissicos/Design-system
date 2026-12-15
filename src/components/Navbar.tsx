@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 import { BloomLogo } from './BloomLogo';
+
+interface AuthUser {
+  email: string;
+  name: string;
+  avatar: string;
+}
 
 const NAV_ITEMS = [
   { id: 'identite', label: 'Identité' },
@@ -14,6 +20,26 @@ export function Navbar() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeId, setActiveId] = useState<string>('identite');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/auth/me', {
+      credentials: 'same-origin',
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { authenticated?: boolean; user?: AuthUser } | null) => {
+        if (data?.authenticated && data.user?.email) {
+          setAuthUser(data.user);
+        }
+      })
+      .catch(() => {
+        // Silent fallback when running locally without the Cloudflare Worker auth gate.
+      });
+
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -97,7 +123,7 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Zone 3: 1 primary CTA */}
+        {/* Zone 3: 1 primary CTA + optional authenticated user logout */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
@@ -106,6 +132,37 @@ export function Navbar() {
           >
             Laboratoire
           </button>
+
+          {authUser && (
+            <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-[#E4DAE0]">
+              <span
+                title={authUser.email}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5A4450] max-w-[160px] truncate"
+              >
+                {authUser.avatar ? (
+                  <img
+                    src={authUser.avatar}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="w-6 h-6 rounded-full object-cover border border-[#E4DAE0] shrink-0"
+                  />
+                ) : (
+                  <span className="w-6 h-6 rounded-full bg-[#720D35]/10 text-[#720D35] inline-flex items-center justify-center font-semibold uppercase shrink-0">
+                    {authUser.email[0]}
+                  </span>
+                )}
+                <span className="hidden xl:inline truncate">{authUser.name || authUser.email}</span>
+              </span>
+              <a
+                href="/auth/logout"
+                aria-label="Se déconnecter"
+                title="Se déconnecter"
+                className="p-2 text-[#5A4450] hover:text-[#720D35] hover:bg-[#EFE7EC] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#720D35]"
+              >
+                <LogOut className="w-4 h-4" />
+              </a>
+            </div>
+          )}
 
           <button
             type="button"
@@ -140,6 +197,18 @@ export function Navbar() {
               {item.label}
             </a>
           ))}
+          {authUser && (
+            <div className="pt-2 mt-1 border-t border-[#E4DAE0] flex items-center justify-between gap-3">
+              <span className="text-xs text-[#5A4450] truncate">{authUser.email}</span>
+              <a
+                href="/auth/logout"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#720D35] hover:underline shrink-0"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Déconnexion
+              </a>
+            </div>
+          )}
         </nav>
       )}
 
