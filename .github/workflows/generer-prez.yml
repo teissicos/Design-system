@@ -1,0 +1,16 @@
+name: Générer une présentation
+
+on:
+  repository_dispatch:
+    types: [generer-prez]
+
+jobs:
+  build-prez:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt et le design system
+        uses: actions/checkout@v4
+
+      - name: Afficher les infos reçues du webhook
+        run: |
+          echo "Titre reçu : ${{ github.event.client_payload.titre }}"
